@@ -32,7 +32,7 @@ public:
     explicit ExportImageDialog(QWidget* parent, FileType eType);
     ~ExportImageDialog();
 
-	void setCamerasInfo(const std::vector<std::pair<QString, QSize>>& camInfo);
+	void setCamerasInfo(const std::vector<std::pair<QString, QSize>>& camInfo, const std::vector<int>& cameraIds = {});
     void setDefaultRange( int startFrame, int endFrame, int endFrameWithSounds );
 
     void  setExportSize( QSize size );
@@ -41,6 +41,7 @@ public:
     bool getExportKeyframesOnly() const;
     QString getExportFormat() const;
 	QString getCameraLayerName() const;
+    int getSelectedCameraId() const;
 
     int getStartFrame() const;
     int getEndFrame() const;

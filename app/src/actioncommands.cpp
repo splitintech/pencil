@@ -293,29 +293,19 @@ Status ActionCommands::exportMovie(bool isGif)
 
     dialog->init();
 
-    std::vector< std::pair<QString, QSize> > camerasInfo;
-    auto cameraLayers = mEditor->object()->getLayersByType< LayerCamera >();
-    for (LayerCamera* i : cameraLayers)
+    auto cameraLayers = mEditor->object()->getLayersByType<LayerCamera>();
+    auto current = static_cast<LayerCamera*>(mEditor->layers()->currentLayer()->type() == Layer::CAMERA
+        ? mEditor->layers()->currentLayer() : nullptr);
+    auto chosen = std::find(cameraLayers.begin(), cameraLayers.end(), current);
+    if (chosen != cameraLayers.end()) { std::iter_swap(cameraLayers.begin(), chosen); }
+    std::vector<std::pair<QString, QSize>> camerasInfo;
+    std::vector<int> cameraIds;
+    for (auto camera : cameraLayers)
     {
-        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
+        camerasInfo.emplace_back(camera->name(), camera->getViewSize());
+        cameraIds.push_back(camera->id());
     }
-
-    auto currLayer = mEditor->layers()->currentLayer();
-    if (currLayer->type() == Layer::CAMERA)
-    {
-        QString strName = currLayer->name();
-        auto it = std::find_if(camerasInfo.begin(), camerasInfo.end(),
-            [strName](std::pair<QString, QSize> p)
-        {
-            return p.first == strName;
-        });
-
-        Q_ASSERT(it != camerasInfo.end());
-
-        std::swap(camerasInfo[0], *it);
-    }
-
-    dialog->setCamerasInfo(camerasInfo);
+    dialog->setCamerasInfo(camerasInfo, cameraIds);
 
     int lengthWithSounds = mEditor->layers()->animationLength(true);
     int length = mEditor->layers()->animationLength(false);
@@ -336,6 +326,7 @@ Status ActionCommands::exportMovie(bool isGif)
     desc.fps = mEditor->playback()->fps();
     desc.exportSize = dialog->getExportSize();
     desc.strCameraName = dialog->getSelectedCameraName();
+    desc.cameraLayerId = dialog->getSelectedCameraId();
     desc.loop = dialog->getLoop();
     desc.alpha = dialog->getTransparency();
 
@@ -424,26 +415,20 @@ Status ActionCommands::exportImageSequence()
     dialog->init();
 
     std::vector< std::pair<QString, QSize> > camerasInfo;
+    std::vector<int> cameraIds;
     auto cameraLayers = mEditor->object()->getLayersByType< LayerCamera >();
-    for (LayerCamera* i : cameraLayers)
-    {
-        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
-    }
-
     auto currLayer = mEditor->layers()->currentLayer();
     if (currLayer->type() == Layer::CAMERA)
     {
-        QString strName = currLayer->name();
-        auto it = std::find_if(camerasInfo.begin(), camerasInfo.end(),
-            [strName](std::pair<QString, QSize> p)
-        {
-            return p.first == strName;
-        });
-
-        Q_ASSERT(it != camerasInfo.end());
-        std::swap(camerasInfo[0], *it);
+        auto chosen = std::find(cameraLayers.begin(), cameraLayers.end(), static_cast<LayerCamera*>(currLayer));
+        if (chosen != cameraLayers.end()) { std::iter_swap(cameraLayers.begin(), chosen); }
     }
-    dialog->setCamerasInfo(camerasInfo);
+    for (LayerCamera* i : cameraLayers)
+    {
+        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
+        cameraIds.push_back(i->id());
+    }
+    dialog->setCamerasInfo(camerasInfo, cameraIds);
 
     int lengthWithSounds = mEditor->layers()->animationLength(true);
     int length = mEditor->layers()->animationLength(false);
@@ -465,8 +450,13 @@ Status ActionCommands::exportImageSequence()
     int startFrame = dialog->getStartFrame();
     int endFrame  = dialog->getEndFrame();
 
-    QString sCameraLayerName = dialog->getCameraLayerName();
-    LayerCamera* cameraLayer = static_cast<LayerCamera*>(mEditor->layers()->findLayerByName(sCameraLayerName, Layer::CAMERA));
+    LayerCamera* cameraLayer = dynamic_cast<LayerCamera*>(mEditor->object()->findLayerById(dialog->getSelectedCameraId()));
+    if (cameraLayer == nullptr)
+    {
+        ErrorDialog errorDialog(tr("Something went wrong"), tr("The selected camera is no longer available."), QString(), mParent);
+        errorDialog.exec();
+        return Status::FAIL;
+    }
 
     // Show a progress dialog, as this can take a while if you have lots of frames.
     QProgressDialog progress(tr("Exporting image sequence..."), tr("Abort"), 0, 100, mParent);
@@ -507,26 +497,20 @@ Status ActionCommands::exportImage()
     dialog->init();
 
     std::vector< std::pair<QString, QSize> > camerasInfo;
+    std::vector<int> cameraIds;
     auto cameraLayers = mEditor->object()->getLayersByType< LayerCamera >();
-    for (LayerCamera* i : cameraLayers)
-    {
-        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
-    }
-
     auto currLayer = mEditor->layers()->currentLayer();
     if (currLayer->type() == Layer::CAMERA)
     {
-        QString strName = currLayer->name();
-        auto it = std::find_if(camerasInfo.begin(), camerasInfo.end(),
-            [strName](std::pair<QString, QSize> p)
-        {
-            return p.first == strName;
-        });
-
-        Q_ASSERT(it != camerasInfo.end());
-        std::swap(camerasInfo[0], *it);
+        auto chosen = std::find(cameraLayers.begin(), cameraLayers.end(), static_cast<LayerCamera*>(currLayer));
+        if (chosen != cameraLayers.end()) { std::iter_swap(cameraLayers.begin(), chosen); }
     }
-    dialog->setCamerasInfo(camerasInfo);
+    for (LayerCamera* i : cameraLayers)
+    {
+        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
+        cameraIds.push_back(i->id());
+    }
+    dialog->setCamerasInfo(camerasInfo, cameraIds);
 
     dialog->exec();
 
@@ -574,8 +558,13 @@ Status ActionCommands::exportImage()
     }
 
     // Export
-    QString sCameraLayerName = dialog->getCameraLayerName();
-    LayerCamera* cameraLayer = static_cast<LayerCamera*>(mEditor->layers()->findLayerByName(sCameraLayerName, Layer::CAMERA));
+    LayerCamera* cameraLayer = dynamic_cast<LayerCamera*>(mEditor->object()->findLayerById(dialog->getSelectedCameraId()));
+    if (cameraLayer == nullptr)
+    {
+        ErrorDialog errorDialog(tr("Something went wrong"), tr("The selected camera is no longer available."), QString(), mParent);
+        errorDialog.exec();
+        return Status::FAIL;
+    }
 
     QTransform view = cameraLayer->getViewAtFrame(mEditor->currentFrame());
 
@@ -696,6 +685,7 @@ Status ActionCommands::addNewKey()
 
 void ActionCommands::exposeSelectedFrames(int offset)
 {
+    if (!mEditor->canEditLayer(mEditor->layers()->currentLayer())) { return; }
     Layer* currentLayer = mEditor->layers()->currentLayer();
 
     bool hasSelectedFrames = currentLayer->hasAnySelectedFrames();
@@ -732,6 +722,7 @@ void ActionCommands::subtractExposureFromSelectedFrames()
 
 Status ActionCommands::insertKeyFrameAtCurrentPosition()
 {
+    if (!mEditor->canEditLayer(mEditor->layers()->currentLayer())) { return Status::SAFE; }
     Layer* currentLayer = mEditor->layers()->currentLayer();
     int currentPosition = mEditor->currentFrame();
 
@@ -741,6 +732,7 @@ Status ActionCommands::insertKeyFrameAtCurrentPosition()
 
 void ActionCommands::removeSelectedFrames()
 {
+    if (!mEditor->canEditLayer(mEditor->layers()->currentLayer())) { return; }
     Layer* currentLayer = mEditor->layers()->currentLayer();
 
     if (!currentLayer->hasAnySelectedFrames()) { return; }
@@ -764,6 +756,7 @@ void ActionCommands::removeSelectedFrames()
 
 void ActionCommands::reverseSelectedFrames()
 {
+    if (!mEditor->canEditLayer(mEditor->layers()->currentLayer())) { return; }
     Layer* currentLayer = mEditor->layers()->currentLayer();
 
     if (!currentLayer->reverseOrderOfSelection()) {
@@ -806,11 +799,7 @@ void ActionCommands::duplicateKey()
 {
     Layer* layer = mEditor->layers()->currentLayer();
     if (layer == nullptr) return;
-    if (!layer->visible())
-    {
-        mEditor->getScribbleArea()->showLayerNotVisibleWarning();
-        return;
-    }
+    if (!mEditor->canEditLayer(layer)) { return; }
 
     KeyFrame* key = layer->getKeyFrameAt(mEditor->currentFrame());
     if (key == nullptr) return;
@@ -844,12 +833,13 @@ void ActionCommands::duplicateKey()
 void ActionCommands::moveFrameForward()
 {
     Layer* layer = mEditor->layers()->currentLayer();
-    if (layer)
+    if (layer == nullptr) { return; }
+
+    if (!mEditor->canEditLayer(layer)) { return; }
+
+    if (layer->moveKeyFrame(mEditor->currentFrame(), 1))
     {
-        if (layer->moveKeyFrame(mEditor->currentFrame(), 1))
-        {
-            mEditor->scrubForward();
-        }
+        mEditor->scrubForward();
     }
     mEditor->layers()->notifyAnimationLengthChanged();
     emit mEditor->framesModified();
@@ -858,12 +848,13 @@ void ActionCommands::moveFrameForward()
 void ActionCommands::moveFrameBackward()
 {
     Layer* layer = mEditor->layers()->currentLayer();
-    if (layer)
+    if (layer == nullptr) { return; }
+
+    if (!mEditor->canEditLayer(layer)) { return; }
+
+    if (layer->moveKeyFrame(mEditor->currentFrame(), -1))
     {
-        if (layer->moveKeyFrame(mEditor->currentFrame(), -1))
-        {
-            mEditor->scrubBackward();
-        }
+        mEditor->scrubBackward();
     }
     emit mEditor->framesModified();
 }

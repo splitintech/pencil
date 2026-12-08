@@ -109,7 +109,10 @@ public:
     Status openObject(const QString& strFilePath, const std::function<void(int)>& progressChanged, const std::function<void(int)>& progressRangeChanged);
     Status setObject(Object* object);
     void updateObject();
-    void prepareSave();
+    void prepareSave(bool markHistoryClean = true);
+    std::unique_ptr<Object> snapshot() const;
+    bool restoreHistorySnapshot(const Object& snapshot);
+    bool isRestoringHistory() const { return mRestoringHistory; }
 
     void setScribbleArea(ScribbleArea* pScirbbleArea) { mScribbleArea = pScirbbleArea; }
     ScribbleArea* getScribbleArea() { return mScribbleArea; }
@@ -117,6 +120,7 @@ public:
     int currentFrame() const;
     int fps();
     void setFps(int fps);
+    void setProjectFps(int fps);
 
     int  currentLayerIndex() const { return mCurrentLayerIndex; }
     void setCurrentLayerIndex(int i);
@@ -170,6 +174,9 @@ public: //slots
     void updateFrame();
 
     void setModified(int layerNumber, int frameNumber);
+
+    /// Guard interactive edits without restricting model operations such as undo/load.
+    bool canEditLayer(const Layer* layer, bool showWarning = true) const;
 
     void clearCurrentFrame();
 
@@ -232,6 +239,7 @@ public: //slots
     void resetAutoSaveCounter();
 
 private:
+    bool mRestoringHistory = false;
     Status importBitmapImage(const QString&, const QTransform& importTransform);
     Status importVectorImage(const QString&);
 

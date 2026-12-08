@@ -27,16 +27,18 @@ class CommandLineParser : QObject
 public:
     explicit CommandLineParser();
 
-    void process(QStringList arguments);
+    bool process(QStringList arguments);
 
     QString inputPath() const { return mInputPath; }
     QStringList outputPaths() const { return mOutputPaths; }
     QString camera() const { return mCamera; }
+    int cameraId() const { return mCameraId; }
     int width() const { return mWidth; }
     int height() const { return mHeight; }
     int startFrame() const { return mStartFrame; }
     int endFrame() const { return mEndFrame; }
     bool transparency() const { return mTransparency; }
+    bool exportCapabilities() const { return mExportCapabilities; }
 
 private:
     QCommandLineParser mParser;
@@ -44,11 +46,13 @@ private:
     QString mInputPath;
     QStringList mOutputPaths;
     QString mCamera;
+    int mCameraId = -1;
     int mWidth = -1;
     int mHeight = -1;
     int mStartFrame = 1;
     int mEndFrame = -1;
     bool mTransparency = false;
+    bool mExportCapabilities = false;
 };
 
 #endif // COMMANDLINEPARSER_H
