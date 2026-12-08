@@ -415,26 +415,20 @@ Status ActionCommands::exportImageSequence()
     dialog->init();
 
     std::vector< std::pair<QString, QSize> > camerasInfo;
+    std::vector<int> cameraIds;
     auto cameraLayers = mEditor->object()->getLayersByType< LayerCamera >();
-    for (LayerCamera* i : cameraLayers)
-    {
-        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
-    }
-
     auto currLayer = mEditor->layers()->currentLayer();
     if (currLayer->type() == Layer::CAMERA)
     {
-        QString strName = currLayer->name();
-        auto it = std::find_if(camerasInfo.begin(), camerasInfo.end(),
-            [strName](std::pair<QString, QSize> p)
-        {
-            return p.first == strName;
-        });
-
-        Q_ASSERT(it != camerasInfo.end());
-        std::swap(camerasInfo[0], *it);
+        auto chosen = std::find(cameraLayers.begin(), cameraLayers.end(), static_cast<LayerCamera*>(currLayer));
+        if (chosen != cameraLayers.end()) { std::iter_swap(cameraLayers.begin(), chosen); }
     }
-    dialog->setCamerasInfo(camerasInfo);
+    for (LayerCamera* i : cameraLayers)
+    {
+        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
+        cameraIds.push_back(i->id());
+    }
+    dialog->setCamerasInfo(camerasInfo, cameraIds);
 
     int lengthWithSounds = mEditor->layers()->animationLength(true);
     int length = mEditor->layers()->animationLength(false);
@@ -456,8 +450,13 @@ Status ActionCommands::exportImageSequence()
     int startFrame = dialog->getStartFrame();
     int endFrame  = dialog->getEndFrame();
 
-    QString sCameraLayerName = dialog->getCameraLayerName();
-    LayerCamera* cameraLayer = static_cast<LayerCamera*>(mEditor->layers()->findLayerByName(sCameraLayerName, Layer::CAMERA));
+    LayerCamera* cameraLayer = dynamic_cast<LayerCamera*>(mEditor->object()->findLayerById(dialog->getSelectedCameraId()));
+    if (cameraLayer == nullptr)
+    {
+        ErrorDialog errorDialog(tr("Something went wrong"), tr("The selected camera is no longer available."), QString(), mParent);
+        errorDialog.exec();
+        return Status::FAIL;
+    }
 
     // Show a progress dialog, as this can take a while if you have lots of frames.
     QProgressDialog progress(tr("Exporting image sequence..."), tr("Abort"), 0, 100, mParent);
@@ -498,26 +497,20 @@ Status ActionCommands::exportImage()
     dialog->init();
 
     std::vector< std::pair<QString, QSize> > camerasInfo;
+    std::vector<int> cameraIds;
     auto cameraLayers = mEditor->object()->getLayersByType< LayerCamera >();
-    for (LayerCamera* i : cameraLayers)
-    {
-        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
-    }
-
     auto currLayer = mEditor->layers()->currentLayer();
     if (currLayer->type() == Layer::CAMERA)
     {
-        QString strName = currLayer->name();
-        auto it = std::find_if(camerasInfo.begin(), camerasInfo.end(),
-            [strName](std::pair<QString, QSize> p)
-        {
-            return p.first == strName;
-        });
-
-        Q_ASSERT(it != camerasInfo.end());
-        std::swap(camerasInfo[0], *it);
+        auto chosen = std::find(cameraLayers.begin(), cameraLayers.end(), static_cast<LayerCamera*>(currLayer));
+        if (chosen != cameraLayers.end()) { std::iter_swap(cameraLayers.begin(), chosen); }
     }
-    dialog->setCamerasInfo(camerasInfo);
+    for (LayerCamera* i : cameraLayers)
+    {
+        camerasInfo.push_back(std::make_pair(i->name(), i->getViewSize()));
+        cameraIds.push_back(i->id());
+    }
+    dialog->setCamerasInfo(camerasInfo, cameraIds);
 
     dialog->exec();
 
@@ -565,8 +558,13 @@ Status ActionCommands::exportImage()
     }
 
     // Export
-    QString sCameraLayerName = dialog->getCameraLayerName();
-    LayerCamera* cameraLayer = static_cast<LayerCamera*>(mEditor->layers()->findLayerByName(sCameraLayerName, Layer::CAMERA));
+    LayerCamera* cameraLayer = dynamic_cast<LayerCamera*>(mEditor->object()->findLayerById(dialog->getSelectedCameraId()));
+    if (cameraLayer == nullptr)
+    {
+        ErrorDialog errorDialog(tr("Something went wrong"), tr("The selected camera is no longer available."), QString(), mParent);
+        errorDialog.exec();
+        return Status::FAIL;
+    }
 
     QTransform view = cameraLayer->getViewAtFrame(mEditor->currentFrame());
 

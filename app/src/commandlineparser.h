@@ -32,6 +32,7 @@ public:
     QString inputPath() const { return mInputPath; }
     QStringList outputPaths() const { return mOutputPaths; }
     QString camera() const { return mCamera; }
+    int cameraId() const { return mCameraId; }
     int width() const { return mWidth; }
     int height() const { return mHeight; }
     int startFrame() const { return mStartFrame; }
@@ -45,6 +46,7 @@ private:
     QString mInputPath;
     QStringList mOutputPaths;
     QString mCamera;
+    int mCameraId = -1;
     int mWidth = -1;
     int mHeight = -1;
     int mStartFrame = 1;

@@ -138,7 +138,8 @@ Status Pencil2D::handleCommandLineOptions()
                          parser.height(),
                          parser.startFrame(),
                          parser.endFrame(),
-                         parser.transparency()))
+                         parser.transparency(),
+                         parser.cameraId()))
     {
         return Status::SAFE;
     }

@@ -55,6 +55,11 @@ CommandLineParser::CommandLineParser() : mParser(), mInputPath(), mOutputPaths()
                                     tr("layer_name"));
     mParser.addOption(cameraOption);
 
+    QCommandLineOption cameraIdOption(QStringList() << "camera-id",
+                                      tr("Stable id of the camera layer to use when names repeat"),
+                                      tr("layer_id"));
+    mParser.addOption(cameraIdOption);
+
     QCommandLineOption widthOption(QStringList() << "width",
                                    tr("Width of the output frames"),
                                    tr("integer"));
@@ -140,6 +145,17 @@ bool CommandLineParser::process(QStringList arguments)
     }
 
     mTransparency = mParser.isSet("transparency");
+
+    if (mParser.isSet("camera-id"))
+    {
+        bool ok = false;
+        mCameraId = mParser.value("camera-id").toInt(&ok);
+        if (!ok || mCameraId < 0)
+        {
+            err << tr("Error: camera-id must be a non-negative integer.") << qEndl;
+            return false;
+        }
+    }
 
     mCamera = mParser.value("camera");
     return true;

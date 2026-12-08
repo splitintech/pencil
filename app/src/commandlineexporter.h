@@ -59,7 +59,8 @@ public:
                  int height,
                  int startFrame,
                  int endFrame,
-                 bool transparency);
+                 bool transparency,
+                 int cameraId = -1);
 
 private:
     Editor *mEditor;

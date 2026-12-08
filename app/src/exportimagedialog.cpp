@@ -43,14 +43,17 @@ ExportImageDialog::~ExportImageDialog()
     delete ui;
 }
 
-void ExportImageDialog::setCamerasInfo(const std::vector<std::pair<QString, QSize>>& cameraInfo)
+void ExportImageDialog::setCamerasInfo(const std::vector<std::pair<QString, QSize>>& cameraInfo, const std::vector<int>& cameraIds)
 {
     Q_ASSERT(ui->cameraCombo);
 
     ui->cameraCombo->clear();
+    int index = 0;
     for (const std::pair<QString, QSize>& it : cameraInfo)
     {
         ui->cameraCombo->addItem(it.first, it.second);
+        if (index < static_cast<int>(cameraIds.size())) { ui->cameraCombo->setItemData(index, cameraIds[index], Qt::UserRole + 1); }
+        ++index;
     }
 
     const auto indexChanged = static_cast<void(QComboBox::*)(int i)>(&QComboBox::currentIndexChanged);
@@ -113,6 +116,12 @@ bool ExportImageDialog::getExportKeyframesOnly() const
 QString ExportImageDialog::getExportFormat() const
 {
     return ui->formatComboBox->currentText();
+}
+
+int ExportImageDialog::getSelectedCameraId() const
+{
+    const auto id = ui->cameraCombo->currentData(Qt::UserRole + 1);
+    return id.isValid() ? id.toInt() : -1;
 }
 
 QString ExportImageDialog::getCameraLayerName() const

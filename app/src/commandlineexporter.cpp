@@ -15,6 +15,7 @@ GNU General Public License for more details.
 
 */
 
+#include <QFile>
 #include <QFileInfo>
 #include <QTextStream>
 #include <QJsonDocument>
@@ -31,6 +32,7 @@ GNU General Public License for more details.
 #include "object.h"
 #include "playbackmanager.h"
 #include "layersound.h"
+#include "util.h"
 
 #include "commandlineexporter.h"
 
@@ -55,7 +57,8 @@ bool CommandLineExporter::process(const QString &inputPath,
                                   int height,
                                   int startFrame,
                                   int endFrame,
-                                  bool transparency)
+                                  bool transparency,
+                                  int cameraId)
 {
     LayerManager *layerManager = mEditor->layers();
 
@@ -75,7 +78,16 @@ bool CommandLineExporter::process(const QString &inputPath,
     }
 
     LayerCamera *cameraLayer = nullptr;
-    if (!camera.isEmpty())
+    if (cameraId >= 0)
+    {
+        cameraLayer = dynamic_cast<LayerCamera*>(mEditor->object()->findLayerById(cameraId));
+        if (cameraLayer == nullptr || (!camera.isEmpty() && cameraLayer->name() != camera))
+        {
+            mErr << tr("Error: the specified camera id %1 is missing or does not match the camera name.").arg(cameraId) << qEndl;
+            return false;
+        }
+    }
+    else if (!camera.isEmpty())
     {
         int matches = 0;
         for (auto candidate : mEditor->object()->getLayersByType<LayerCamera>())
@@ -177,6 +189,11 @@ bool CommandLineExporter::exportMovie(const QString &outputPath,
     if (transparency)
     {
         mErr << tr("Error: Transparency is not currently supported in command-line movie exports.") << qEndl;
+        return false;
+    }
+    if (!QFile::exists(ffmpegLocation()))
+    {
+        mErr << tr("Error: The native movie encoder is unavailable.") << qEndl;
         return false;
     }
 
