@@ -8,6 +8,27 @@ Pencil2D is a community-driven project developed entirely by volunteers and we a
 
 Don’t forget to check out our official website: <https://www.pencil2d.org/>
 
+**Start with a drawing, add a second pose and use the timeline to compare them.**
+
+![Pencil2D workspace with the drawing canvas, timeline, tool palette and color controls](https://www.pencil2d.org/doc/images/pencil2dFull.png)
+
+*Interface image from the [official Pencil2D user manual](https://www.pencil2d.org/doc/user-manual). The layout can vary by build.*
+
+[Downloads](#download) · [Learn Pencil2D](#using-pencil2d) · [Source](#source-code) · [Stanlee integration](https://github.com/splitintech/stanlee)
+
+## A first drawing session
+
+Use a bitmap layer for a rough pencil test or a vector layer for lines you want to adjust later. A separate background layer lets you keep a location still while you change a foreground drawing.
+
+1. Start a new file and select a drawing layer in the timeline. Sketch a simple shape on the first keyframe.
+2. Move ahead on the timeline and add a keyframe. Turn on onion skin so you can use the earlier drawing as a guide.
+3. Draw the new position, play the short test and adjust the spacing between poses. Check the camera area before exporting.
+4. Save the editable project first. Keep any exported preview separate so you can return to the original drawings.
+
+### About this fork
+
+The download links below belong to the upstream Pencil2D project. For work with [Stanlee](https://github.com/splitintech/stanlee), follow its build and setup guide. Live editor commands depend on a compatible build with its optional bridge enabled. Ordinary drawing and export do not require an automation client.
+
 ### User Showcase
 
 [![2022 User Showcase](http://img.youtube.com/vi/ma52j9B1kEM/hqdefault.jpg)](https://www.youtube.com/watch?v=ma52j9B1kEM)
