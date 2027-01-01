@@ -56,6 +56,19 @@ targets Ubuntu x86-64, Windows x86-64 and macOS arm64/x86-64. Its archives are
 development evidence. The Linux staged archive uses the runner’s Qt installation.
 FreeBSD remains source-supported upstream and is outside this release matrix.
 
+### Local verification on 1 January 2027
+
+- macOS 27.2.1 arm64, Qt 6.12.0 and CMake 4.4.5. Both Release builds passed
+  83 native cases with 1,240 assertions each. qmake generated the ordinary
+  and automation build configurations on the same machine.
+- The paired native check passed against the two build outputs, including the
+  workspace boundary, reconnect and recovery, Unicode document paths, legacy PCL
+  and the bitmap/vector camera reference across three ordered frames.
+- Three selected tests from the pinned Stanlee checkout passed against the real
+  native bridge. They cover the official MCP SDK, authorization and revision
+  boundaries, and native save/reopen and undo. The download utility passed eight
+  tests.
+
 ### Run against local builds
 
 Install Qt 6 with Widgets, XML, Multimedia, SVG, Network and Linguist Tools.

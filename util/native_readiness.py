@@ -38,7 +38,10 @@ def match_client(checkout):
 
 
 def run(app, environment, *arguments, check=True):
-    return subprocess.run([app, *arguments], env=environment, timeout=30, check=check, capture_output=True, text=True)
+    return subprocess.run(
+        [app, *arguments], env=environment, timeout=30, check=check, capture_output=True,
+        encoding="utf-8", errors="replace",
+    )
 
 
 @contextmanager
@@ -253,13 +256,21 @@ def qualify(ordinary, automation):
         verify_identity(ordinary, environment, variant=False)
         verify_identity(automation, environment, variant=True)
         log = root / "editor.log"
-        for app, profile, env in ((ordinary, ordinary_profile, environment),
-                                  (automation, automation_profile, {**environment, "STANLEE_AUTOMATION": "0"})):
+        ordinary_probe = root / "ordinary-startup-probe"
+        automation_probe = root / "stanlee-startup-probe"
+        for app, profile, env in (
+            (ordinary, ordinary_probe, {**environment, "PENCIL2D_SETTINGS_DIR": str(ordinary_probe)}),
+            (automation, automation_probe, {**environment, "STANLEE_SETTINGS_DIR": str(automation_probe), "STANLEE_AUTOMATION": "0"}),
+        ):
             with launch(app, env, log) as process:
                 wait_for(lambda: list(profile.rglob("*.ini")), process, log)
                 assert not list(discovery.glob("*.json")), "A default launch enabled local automation"
 
+        legacy_dir = root / "旧文件"
+        shutil.copytree(ROOT / "tests/data/fill-drag-test", legacy_dir)
+        export(ordinary, environment, legacy_dir / "fill-drag-test.pcl", root / "legacy-frames", end=1)
         ordinary_contents = {file: file.read_bytes() for file in ordinary_profile.rglob("*.ini")}
+        assert ordinary_contents
         drawing, recovered = bridge_roundtrip(automation, environment, discovery, workspace, excluded, log)
         assert {file: file.read_bytes() for file in ordinary_contents} == ordinary_contents
         assert any(automation_profile.rglob("*.ini"))
@@ -275,10 +286,6 @@ def qualify(ordinary, automation):
             with Image.open(frame) as image:
                 check_color(image, color)
                 check_color(image, (0, 0, 0, 255))  # The vector guide is held across all three frames.
-
-        legacy_dir = root / "旧文件"
-        shutil.copytree(ROOT / "tests/data/fill-drag-test", legacy_dir)
-        export(ordinary, environment, legacy_dir / "fill-drag-test.pcl", root / "legacy-frames", end=1)
 
     print("Verified editor identities, profiles, native workspace denied, reconnect and checkpoint recovery")
     print("Verified bitmap/vector drawing and undo/redo, Unicode save/reopen, legacy PCL and ordered 96 × 64 PNG frames")
