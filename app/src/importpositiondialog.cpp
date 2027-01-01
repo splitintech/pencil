@@ -17,7 +17,7 @@ GNU General Public License for more details.
 #include "importpositiondialog.h"
 #include "ui_importpositiondialog.h"
 
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QStandardItemModel>
 #include "editor.h"
 #include "layermanager.h"
@@ -42,7 +42,7 @@ ImportPositionDialog::ImportPositionDialog(Editor* editor, QWidget *parent) :
     connect(ui->cbImagePosition, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &ImportPositionDialog::didChangeComboBoxIndex);
     connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &ImportPositionDialog::changeImportView);
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     int value = settings.value(IMPORT_REPOSITION_TYPE).toInt();
 
     ui->cbImagePosition->setCurrentIndex(value);
@@ -65,6 +65,6 @@ void ImportPositionDialog::changeImportView()
         mImportConfig.importFrame = mEditor->currentFrame();
     }
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue(IMPORT_REPOSITION_TYPE, ui->cbImagePosition->currentIndex());
 }

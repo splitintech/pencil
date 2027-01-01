@@ -1,0 +1,153 @@
+name: Native editor readiness
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/native-readiness.yml'
+      - 'CMakeLists.txt'
+      - '**.cmake'
+      - 'app/**'
+      - 'core_lib/**'
+      - 'tests/**'
+      - 'util/native_readiness.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    name: Paired Qt 6 editors / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, qt_arch: gcc_64, architecture: x86_64}
+          - {os: macos-15, qt_arch: clang_64, architecture: arm64}
+          - {os: macos-15-intel, qt_arch: clang_64, architecture: x86_64}
+          - {os: windows-2022, qt_arch: win64_msvc2019_64, architecture: x86_64}
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_STYLE_OVERRIDE: Fusion
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: splitintech/stanlee
+          ref: 5f64babe884e0a06001e88b4631c340965877007
+          path: stanlee-client
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Linux native dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libegl1 libxkbcommon-x11-0 libxcb-cursor0 libpulse0 ffmpeg
+      - name: Install the macOS export validator
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          if ! command -v ffprobe >/dev/null; then brew install ffmpeg; fi
+      - name: Install the Windows export validator
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Check the export validator
+        run: ffprobe -version
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          arch: ${{ matrix.qt_arch }}
+          modules: qtmultimedia
+          cache: true
+          setup-python: false
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Install dependencies of the pinned client
+        run: python -m pip install -r stanlee-client/requirements.lock Pillow==12.3.0
+      - name: Build, test, and stage both native editors
+        shell: bash
+        env:
+          ARCH: ${{ matrix.architecture }}
+        run: |
+          for variant in ordinary stanlee; do
+            bridge=OFF
+            if [ "$variant" = stanlee ]; then bridge=ON; fi
+            mac_flags=()
+            if [ "$RUNNER_OS" = macOS ]; then mac_flags=(-DCMAKE_OSX_ARCHITECTURES="$ARCH" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0); fi
+            cmake -S . -B "build-$variant" -G Ninja -DCMAKE_BUILD_TYPE=Release -DAPP_VERSION=0.7.0.0 -DSTANLEE_AUTOMATION="$bridge" "${mac_flags[@]}"
+            cmake --build "build-$variant" --parallel 4
+            ctest --test-dir "build-$variant" --output-on-failure
+            cmake --install "build-$variant" --prefix "$PWD/stage/$variant"
+          done
+      - name: Collect licence notices for bundled Qt
+        if: runner.os != 'Linux'
+        run: python stanlee-client/packaging/fetch_qt_licenses.py --version 6.5.3 --output qt-licenses
+      - name: Package, verify and install both staged variants
+        id: install
+        shell: bash
+        run: |
+          mkdir packages installed
+          for variant in ordinary stanlee; do
+            app=pencil2d
+            if [ "$variant" = stanlee ]; then app=pencil2d-stanlee; fi
+            cp LICENSE.TXT LICENSE.QT.TXT "stage/$variant/"
+            if [ -d qt-licenses ]; then cp -R qt-licenses "stage/$variant/"; fi
+            printf 'Pencil2D source %s/commit/%s\nQt source %s\nVariant %s\n' \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$(git rev-parse HEAD)" "https://github.com/qt/qt5/tree/v6.5.3" "$variant" \
+              > "stage/$variant/BUILD-SOURCE.txt"
+            case "$RUNNER_OS" in
+              macOS)
+                bundle="$PWD/stage/$variant/$app.app"
+                offscreen="$bundle/Contents/PlugIns/platforms/libqoffscreen.dylib"
+                mkdir -p "$(dirname "$offscreen")"
+                cp "$(qmake -query QT_INSTALL_PLUGINS)/platforms/libqoffscreen.dylib" "$offscreen"
+                macdeployqt "$bundle" -always-overwrite -no-strip "-executable=$offscreen"
+                codesign --verify --deep "$bundle"
+                executable="$app.app/Contents/MacOS/$app"
+                ;;
+              Windows)
+                windeployqt --release --no-translations --no-compiler-runtime "stage/$variant/$app.exe"
+                mkdir -p "stage/$variant/platforms"
+                cp "$(qmake -query QT_INSTALL_PLUGINS)/platforms/qoffscreen.dll" "stage/$variant/platforms/"
+                executable="$app.exe"
+                ;;
+              Linux)
+                executable="bin/$app"
+                if [ "$variant" = stanlee ]; then
+                  test ! -d "stage/$variant/share/applications"
+                else
+                  test -f "stage/$variant/share/applications/org.pencil2d.Pencil2D.desktop"
+                fi
+                ;;
+            esac
+            cmake -E chdir "stage/$variant" cmake -E tar czf "../../packages/pencil-readiness-$variant.tar.gz" --format=gnutar .
+            archive="packages/pencil-readiness-$variant.tar.gz"
+            python util/download_verification.py create "$archive"
+            python util/download_verification.py verify "$archive.sha256"
+            mkdir "installed/$variant"
+            cmake -E chdir "installed/$variant" cmake -E tar xf "../../$archive"
+            echo "$variant=installed/$variant/$executable" >> "$GITHUB_OUTPUT"
+          done
+      - name: Exercise installed binaries and real controller interoperability
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/stanlee-client/src
+          ORDINARY_APP: ${{ steps.install.outputs.ordinary }}
+          STANLEE_TEST_APP: ${{ steps.install.outputs.stanlee }}
+        run: |
+          if [ "$RUNNER_OS" != Linux ]; then unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH; fi
+          export STANLEE_TEST_APP="$(python -c 'from pathlib import Path; import os; print(Path(os.environ["STANLEE_TEST_APP"]).resolve())')"
+          python util/native_readiness.py --ordinary "$ORDINARY_APP" --automation "$STANLEE_TEST_APP" --stanlee stanlee-client
+          python -m pytest -q stanlee-client/tests/test_native.py -k 'native_authentication_revision_and_workspace_boundaries or native_drawing_save_reopen_and_undo or official_mcp_to_native_edit_and_image'
+      - uses: actions/upload-artifact@v7
+        if: success()
+        with:
+          name: pencil-readiness-${{ matrix.os }}
+          path: packages/*
+          if-no-files-found: error
+          retention-days: 7

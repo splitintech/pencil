@@ -18,27 +18,19 @@ GNU General Public License for more details.
 #include "catch.hpp"
 
 #include <QApplication>
-#ifdef STANLEE_AUTOMATION
 #include <QTemporaryDir>
-#include <QSettings>
-#include "pencildef.h"
-#endif
+#include "pencilsettings.h"
 
 int main(int argc, char* argv[])
 {
-#ifdef STANLEE_AUTOMATION
     QTemporaryDir profile;
     if (!profile.isValid()) { return 1; }
+#ifdef STANLEE_AUTOMATION
     qputenv("STANLEE_SETTINGS_DIR", profile.path().toUtf8());
 #endif
+    PencilSettings::useProfile(profile.path());
     QApplication a(argc, argv);
-
-    int result = Catch::Session().run(argc, argv);
-
-#ifdef STANLEE_AUTOMATION
-    QSettings settings(PENCIL2D, PENCIL2D);
-    settings.clear();
-    settings.sync();
-#endif
+    const int result = Catch::Session().run(argc, argv);
+    pencilSettings().sync();
     return result;
 }

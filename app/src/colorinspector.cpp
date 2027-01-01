@@ -16,7 +16,7 @@ GNU General Public License for more details.
 #include "colorinspector.h"
 #include "ui_colorinspector.h"
 
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QDebug>
 
 #include "colorslider.h"
@@ -46,7 +46,7 @@ void ColorInspector::initUI()
 {
     mCurrentColor = editor()->color()->frontColor();
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     isRgbColors = settings.value("isRgb").toBool();
 
     if (isRgbColors) {
@@ -191,7 +191,7 @@ void ColorInspector::onColorSpecChanged()
     // assume hsv if not checked
     isRgbColors = ui->colorSpecTabWidget->currentWidget() == ui->rgbTab;
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue("isRgb", isRgbColors);
 
     if (isRgbColors)

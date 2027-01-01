@@ -287,6 +287,7 @@ win32 {
 
     PRI_CONFIG = data/resources.xml
     PRI_INDEX_NAME = Pencil2D
+    equals(STANLEE_AUTOMATION, 1): RC_DEFINES += STANLEE_AUTOMATION
     RC_FILES = data/version.rc data/mui.rc
     INSTALLS += target visualelements resources
 
@@ -354,7 +355,10 @@ unix:!macx {
     icon.files = data/org.pencil2d.Pencil2D.png
     icon.path = $${PREFIX}/share/icons/hicolor/256x256/apps
 
-    INSTALLS += bashcompletion zshcompletion target metainfo mimepackage desktopentry icon
+    INSTALLS += target
+    !equals(STANLEE_AUTOMATION, 1) {
+        INSTALLS += bashcompletion zshcompletion metainfo mimepackage desktopentry icon
+    }
 }
 
 # --- core_lib ---

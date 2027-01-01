@@ -18,7 +18,7 @@ GNU General Public License for more details.
 
 #include <QPixmap>
 #include <QPainter>
-#include <QSettings>
+#include "pencilsettings.h"
 #include "pointerevent.h"
 
 #include "layer.h"
@@ -48,7 +48,7 @@ void BucketTool::loadSettings()
     mPropertyUsed[BucketToolProperties::FILLLAYERREFERENCEMODE_VALUE] = { Layer::BITMAP };
     mPropertyUsed[BucketToolProperties::FILLMODE_VALUE] = { Layer::BITMAP };
 
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
 
     QHash<int, PropertyInfo> info;
 

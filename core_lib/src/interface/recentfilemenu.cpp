@@ -17,7 +17,7 @@ GNU General Public License for more details.
 
 #include "recentfilemenu.h"
 
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QVariant>
 #include <QDebug>
 
@@ -69,7 +69,7 @@ void RecentFileMenu::setRecentFiles(const QStringList& filenames)
 
 bool RecentFileMenu::loadFromDisk()
 {
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     QVariant recent = settings.value("RecentFiles");
     if (recent.isNull())
     {
@@ -83,7 +83,7 @@ bool RecentFileMenu::loadFromDisk()
 
 bool RecentFileMenu::saveToDisk()
 {
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue("RecentFiles", QVariant(mRecentFiles));
     return true;
 }

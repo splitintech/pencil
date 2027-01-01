@@ -18,6 +18,7 @@ GNU General Public License for more details.
 #include "log.h"
 #include "pencil2d.h"
 #include "pencilerror.h"
+#include "pencilsettings.h"
 #include "platformhandler.h"
 
 /**
@@ -27,6 +28,11 @@ GNU General Public License for more details.
 int main(int argc, char* argv[])
 {
     Q_INIT_RESOURCE(core_lib);
+#ifdef STANLEE_AUTOMATION
+    PencilSettings::useProfile(qEnvironmentVariable("STANLEE_SETTINGS_DIR"));
+#else
+    PencilSettings::useProfile(qEnvironmentVariable("PENCIL2D_SETTINGS_DIR"));
+#endif
     PlatformHandler::initialise();
     initCategoryLogging();
 

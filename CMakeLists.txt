@@ -71,7 +71,6 @@ if(STANLEE_AUTOMATION)
     if(APPLE)
         set_target_properties(pencil2d PROPERTIES
             MACOSX_BUNDLE_BUNDLE_NAME "Pencil2D-Stanlee"
-            MACOSX_BUNDLE_GUI_IDENTIFIER "net.splitin.Pencil2D-Stanlee"
-            MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/app/data/Info.stanlee.plist")
+            MACOSX_BUNDLE_GUI_IDENTIFIER "net.splitin.Pencil2D-Stanlee")
     endif()
 endif()

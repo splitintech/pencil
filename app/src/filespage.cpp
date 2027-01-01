@@ -18,6 +18,7 @@ GNU General Public License for more details.
 #include "filespage.h"
 
 #include <QSettings>
+#include "pencilsettings.h"
 #include <QStandardPaths>
 
 #include "errordialog.h"
@@ -56,7 +57,7 @@ FilesPage::~FilesPage()
 
 void FilesPage::initPreset()
 {
-    mPresetDir = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
+    mPresetDir = QDir(PencilSettings::dataDirectory());
     mPresetDir.mkpath("presets");
     mPresetDir.cd("presets");
 

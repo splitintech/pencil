@@ -15,6 +15,7 @@ GNU General Public License for more details.
 
 */
 
+#include "pencilsettings.h"
 #include "basetool.h"
 
 #include <array>
@@ -64,7 +65,7 @@ void BaseTool::initialize(Editor* editor)
 
 void BaseTool::saveSettings()
 {
-    QSettings storedSettings(PENCIL2D, PENCIL2D);
+    PencilSettings storedSettings;
     toolProperties().storeTo(storedSettings);
 }
 

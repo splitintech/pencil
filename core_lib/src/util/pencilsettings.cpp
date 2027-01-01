@@ -16,6 +16,8 @@ GNU General Public License for more details.
 */
 #include "pencilsettings.h"
 
+#include <QDir>
+#include <QStandardPaths>
 #include <QStringList>
 #include <QDebug>
 #ifdef STANLEE_AUTOMATION
@@ -37,12 +39,41 @@ QString pencilSettingsNamespace()
 }
 #endif
 
+namespace {
+QString settingsProfile;
+}
+
+PencilSettings::PencilSettings()
+    : QSettings(QSettings::defaultFormat(), QSettings::UserScope, PENCIL2D, PENCIL2D)
+{
+    if (format() == QSettings::IniFormat) { setFallbacksEnabled(false); }
+}
+
+void PencilSettings::useProfile(const QString& directory)
+{
+    if (directory.isEmpty()) { return; }
+    settingsProfile = QDir(directory).absolutePath();
+    QDir().mkpath(settingsProfile);
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsProfile);
+}
+
+QString PencilSettings::profileDirectory()
+{
+    return settingsProfile;
+}
+
+QString PencilSettings::dataDirectory()
+{
+    return settingsProfile.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                                     : QDir(settingsProfile).filePath("data");
+}
 
 // ==== Singleton ====
 
 QSettings& pencilSettings()
 {
-    static QSettings settings(PENCIL2D, PENCIL2D);
+    static PencilSettings settings;
 
     if ( !settings.contains("InitPencilSetting") )
     {
@@ -54,7 +85,7 @@ QSettings& pencilSettings()
 
 void restoreToDefaultSetting() // TODO: finish reset list
 {
-    QSettings s(PENCIL2D, PENCIL2D);
+    PencilSettings s;
 
     s.setValue(SETTING_AUTO_SAVE_NUMBER, 15);
     s.setValue(SETTING_TOOL_CURSOR, true);
@@ -67,7 +98,7 @@ void checkExistingShortcuts()
 {
     QSettings defaultKey(":resources/kb.ini", QSettings::IniFormat);
 
-    QSettings curSetting( PENCIL2D, PENCIL2D );
+    PencilSettings curSetting;
     foreach (QString pShortcutsKey, defaultKey.allKeys())
     {
         if ( ! curSetting.contains( pShortcutsKey ) )
@@ -94,7 +125,7 @@ void restoreShortcutsToDefault()
 {
     QSettings defaultKey(":resources/kb.ini", QSettings::IniFormat);
 
-    QSettings curSetting( PENCIL2D, PENCIL2D );
+    PencilSettings curSetting;
     curSetting.remove("shortcuts");
 
     foreach (QString pShortcutsKey, defaultKey.allKeys())

@@ -19,7 +19,7 @@ GNU General Public License for more details.
 
 #include <cassert>
 #include <QMessageBox>
-#include <QSettings>
+#include "pencilsettings.h"
 
 #include "pointerevent.h"
 #include "editor.h"
@@ -47,7 +47,7 @@ ToolType MoveTool::type() const
 void MoveTool::loadSettings()
 {
     mRotationIncrement = mEditor->preference()->getInt(SETTING::ROTATION_INCREMENT);
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
 
     mPropertyUsed[TransformToolProperties::SHOWSELECTIONINFO_ENABLED] = { Layer::BITMAP, Layer::VECTOR };
     mPropertyUsed[TransformToolProperties::ANTI_ALIASING_ENABLED] = { Layer::BITMAP };

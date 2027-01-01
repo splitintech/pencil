@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 SplitIn contributors
 #include "catch.hpp"
+#include <QDir>
 #include <QMouseEvent>
 #include <QTemporaryDir>
-#include <QSettings>
+#include "pencilsettings.h"
 #include "editor.h"
 #include "object.h"
 #include "bitmapimage.h"
@@ -218,7 +219,7 @@ TEST_CASE("Project history preserves active colors and does not write FPS defaul
     EditFixture fixture(modern);
     auto& editor = fixture.editor;
     int preference = editor.preference()->getInt(SETTING::FPS);
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     auto storedPreference = settings.value(SETTING_FPS);
     REQUIRE(editor.undoRedo()->beginDocumentEdit());
     editor.setProjectFps(24);
@@ -262,9 +263,16 @@ TEST_CASE("Camera cloning and serialization preserve explicit path control point
 
 TEST_CASE("Native camera and bitmap data survive save and reopen", "[document-edit][camera]")
 {
-    EditFixture fixture(false);
-    fixture.humanStroke(-20);
+    EditFixture fixture(GENERATE(false, true));
     auto& editor = fixture.editor;
+    const auto empty = fixture.signature();
+    fixture.humanStroke(-20);
+    const auto drawn = fixture.signature();
+    REQUIRE(drawn != empty);
+    REQUIRE(editor.undoRedo()->undoLast());
+    REQUIRE(fixture.signature() == empty);
+    REQUIRE(editor.undoRedo()->redoLast());
+    REQUIRE(fixture.signature() == drawn);
     auto camera = static_cast<LayerCamera*>(editor.object()->getLayer(0));
     camera->addNewKeyFrameAt(10);
     camera->getCameraAtFrame(10)->translate(40, 20);
@@ -277,16 +285,21 @@ TEST_CASE("Native camera and bitmap data survive save and reopen", "[document-ed
     auto imageBefore = *bitmapBefore->image();
     auto boundsBefore = bitmapBefore->bounds();
     QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    QDir workspace(directory.path());
+    REQUIRE(workspace.mkdir(QStringLiteral("回覧作品")));
+    const auto project = workspace.filePath(QStringLiteral("回覧作品/原画.pclx"));
+    const auto cameraView = camera->getViewAtFrame(10);
     FileManager manager;
-    REQUIRE(manager.save(editor.object(), directory.filePath("roundtrip.pclx")).ok());
-    std::unique_ptr<Object> loaded(manager.load(directory.filePath("roundtrip.pclx")));
-    REQUIRE(loaded != nullptr);
-    auto bitmapAfter = static_cast<LayerBitmap*>(loaded->getLayer(1))->getBitmapImageAtFrame(1);
+    REQUIRE(manager.save(editor.object(), project).ok());
+    REQUIRE(editor.openObject(project, [](int) {}, [](int) {}).ok());
+    REQUIRE(editor.object()->filePath() == project);
+    auto bitmapAfter = static_cast<LayerBitmap*>(editor.object()->getLayer(1))->getBitmapImageAtFrame(1);
     bitmapAfter->loadFile();
     bitmapAfter->autoCrop();
     CAPTURE(boundsBefore.x(), boundsBefore.y(), boundsBefore.width(), boundsBefore.height(),
             bitmapAfter->bounds().x(), bitmapAfter->bounds().y(), bitmapAfter->bounds().width(), bitmapAfter->bounds().height());
     REQUIRE(bitmapAfter->bounds() == boundsBefore);
     REQUIRE(*bitmapAfter->image() == imageBefore);
-    REQUIRE(static_cast<LayerCamera*>(loaded->getLayer(0))->getViewAtFrame(10) == camera->getViewAtFrame(10));
+    REQUIRE(static_cast<LayerCamera*>(editor.object()->getLayer(0))->getViewAtFrame(10) == cameraView);
 }

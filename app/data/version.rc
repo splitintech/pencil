@@ -23,6 +23,16 @@
 #define DEBUG_FILEFLAG VS_FF_DEBUG
 #endif
 
+#ifdef STANLEE_AUTOMATION
+#define APPLICATION_NAME "Pencil2D-Stanlee"
+#define EXECUTABLE_NAME "pencil2d-stanlee"
+#define EXECUTABLE_FILENAME "pencil2d-stanlee.exe"
+#else
+#define APPLICATION_NAME "Pencil2D"
+#define EXECUTABLE_NAME "pencil2d"
+#define EXECUTABLE_FILENAME "pencil2d.exe"
+#endif
+
 IDI_ICON1 ICON "pencil2d.ico"
 
 VS_VERSION_INFO VERSIONINFO
@@ -37,7 +47,7 @@ FILETYPE VFT_APP
     {
         BLOCK "000904B0"
         {
-            VALUE "ProductName", "Pencil2D"
+            VALUE "ProductName", APPLICATION_NAME
 #ifdef __GNUC__
             VALUE "ProductVersion", STRINGIFY(RC_APP_VERSION_STR)
 #else
@@ -45,14 +55,14 @@ FILETYPE VFT_APP
 #endif
             VALUE "CompanyName", "The Pencil2D Team"
             VALUE "LegalCopyright", "\xA9 The Pencil2D Team"
-            VALUE "FileDescription", "Pencil2D"
+            VALUE "FileDescription", APPLICATION_NAME
 #ifdef __GNUC__
             VALUE "FileVersion", STRINGIFY(RC_APP_VERSION_STR)
 #else
             VALUE "FileVersion", RC_APP_VERSION_STR
 #endif
-            VALUE "InternalName", "pencil2d"
-            VALUE "OriginalFilename", "pencil2d.exe"
+            VALUE "InternalName", EXECUTABLE_NAME
+            VALUE "OriginalFilename", EXECUTABLE_FILENAME
 #if !defined(PENCIL2D_RELEASE_BUILD) && !defined(PENCIL2D_NIGHTLY_BUILD)
             VALUE "PrivateBuild", "Private Build"
 #endif

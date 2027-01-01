@@ -2,9 +2,6 @@
 #include "catch.hpp"
 
 #include <QAction>
-#include <QDir>
-#include <QSettings>
-#include <QTemporaryDir>
 #include "bitmapimage.h"
 #include "editor.h"
 #include "layerbitmap.h"
@@ -20,19 +17,6 @@
 #include "viewmanager.h"
 
 namespace {
-// ToolManager saves settings on destruction. Keep test preferences isolated.
-struct TestSettings
-{
-    QTemporaryDir directory;
-    QSettings::Format previous = QSettings::defaultFormat();
-    TestSettings()
-    {
-        QSettings::setDefaultFormat(QSettings::IniFormat);
-        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, directory.path());
-    }
-    ~TestSettings() { QSettings::setDefaultFormat(previous); }
-};
-
 class StrokeCanvas : public ScribbleArea
 {
 public:
@@ -44,7 +28,6 @@ public:
 
 struct StrokeFixture
 {
-    TestSettings settings;
     Editor editor;
     StrokeCanvas canvas;
 

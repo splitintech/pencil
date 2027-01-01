@@ -777,7 +777,7 @@ bool MainWindow2::openObject(const QString& strFilePath)
         return false;
     }
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue(LAST_PCLX_PATH, mEditor->object()->filePath());
 
     // Add to recent file list, but only if we are
@@ -868,7 +868,7 @@ bool MainWindow2::saveObject(QString strSavedFileName)
 
     mEditor->clearTemporary();
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue(LAST_PCLX_PATH, strSavedFileName);
 
     mRecentFileMenu->addRecentFile(strSavedFileName);
@@ -1101,7 +1101,7 @@ void MainWindow2::preferences()
 
 void MainWindow2::resetAndDockAllSubWidgets()
 {
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.remove(SETTING_WINDOW_GEOMETRY);
     settings.remove(SETTING_WINDOW_STATE);
 
@@ -1176,7 +1176,7 @@ bool MainWindow2::loadMostRecent()
         return false;
     }
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     QString myPath = settings.value(LAST_PCLX_PATH, QVariant("")).toString();
     if (myPath.isEmpty() || !QFile::exists(myPath))
     {
@@ -1226,7 +1226,7 @@ void MainWindow2::closeDialogs()
 
 void MainWindow2::readSettings()
 {
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
 
     QVariant winGeometry = settings.value(SETTING_WINDOW_GEOMETRY);
     restoreGeometry(winGeometry.toByteArray());
@@ -1243,7 +1243,7 @@ void MainWindow2::readSettings()
 
 void MainWindow2::writeSettings()
 {
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue(SETTING_WINDOW_GEOMETRY, saveGeometry());
     settings.setValue(SETTING_WINDOW_STATE, saveState());
 }

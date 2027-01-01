@@ -17,7 +17,7 @@ GNU General Public License for more details.
 #include "pentool.h"
 
 #include <QPixmap>
-#include <QSettings>
+#include "pencilsettings.h"
 
 #include "vectorimage.h"
 #include "layervector.h"
@@ -40,7 +40,7 @@ void PenTool::loadSettings()
 {
     StrokeTool::loadSettings();
 
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
 
     mPropertyUsed[StrokeToolProperties::WIDTH_VALUE] = { Layer::BITMAP, Layer::VECTOR };
     mPropertyUsed[StrokeToolProperties::PRESSURE_ENABLED] = { Layer::BITMAP, Layer::VECTOR };

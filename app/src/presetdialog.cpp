@@ -21,6 +21,7 @@ GNU General Public License for more details.
 #include <QStandardPaths>
 #include <QDir>
 #include <QSettings>
+#include "pencilsettings.h"
 
 
 PresetDialog::PresetDialog(PreferenceManager* preferences, QWidget* parent) :
@@ -60,7 +61,7 @@ QString PresetDialog::getPresetPath(int index)
     }
 
     const QString filename = QString("%1.pclx").arg(index);
-    QDir dataDir = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
+    QDir dataDir = QDir(PencilSettings::dataDirectory());
     if (dataDir.cd("presets"))
     {
         return dataDir.filePath(filename);
@@ -71,7 +72,7 @@ QString PresetDialog::getPresetPath(int index)
 void PresetDialog::initPresets()
 {
     // Make sure the presets directory in the data directory exists and navigate to it
-    QString dataPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QString dataPath = PencilSettings::dataDirectory();
     QDir dataDir(dataPath);
     dataDir.mkdir("presets");
     if (dataDir.cd("presets") == false)
