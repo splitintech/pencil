@@ -102,12 +102,18 @@ jobs:
               > "stage/$variant/BUILD-SOURCE.txt"
             case "$RUNNER_OS" in
               macOS)
-                macdeployqt "stage/$variant/$app.app" -always-overwrite
-                codesign --verify --deep "stage/$variant/$app.app"
+                bundle="$PWD/stage/$variant/$app.app"
+                offscreen="$bundle/Contents/PlugIns/platforms/libqoffscreen.dylib"
+                mkdir -p "$(dirname "$offscreen")"
+                cp "$(qmake -query QT_INSTALL_PLUGINS)/platforms/libqoffscreen.dylib" "$offscreen"
+                macdeployqt "$bundle" -always-overwrite -no-strip "-executable=$offscreen"
+                codesign --verify --deep "$bundle"
                 executable="$app.app/Contents/MacOS/$app"
                 ;;
               Windows)
                 windeployqt --release --no-translations --no-compiler-runtime "stage/$variant/$app.exe"
+                mkdir -p "stage/$variant/platforms"
+                cp "$(qmake -query QT_INSTALL_PLUGINS)/platforms/qoffscreen.dll" "stage/$variant/platforms/"
                 executable="$app.exe"
                 ;;
               Linux)
@@ -134,6 +140,7 @@ jobs:
           ORDINARY_APP: ${{ steps.install.outputs.ordinary }}
           STANLEE_TEST_APP: ${{ steps.install.outputs.stanlee }}
         run: |
+          if [ "$RUNNER_OS" != Linux ]; then unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH; fi
           export STANLEE_TEST_APP="$(python -c 'from pathlib import Path; import os; print(Path(os.environ["STANLEE_TEST_APP"]).resolve())')"
           python util/native_readiness.py --ordinary "$ORDINARY_APP" --automation "$STANLEE_TEST_APP" --stanlee stanlee-client
           python -m pytest -q stanlee-client/tests/test_native.py -k 'native_authentication_revision_and_workspace_boundaries or native_drawing_save_reopen_and_undo or official_mcp_to_native_edit_and_image'
