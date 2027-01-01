@@ -42,7 +42,22 @@ jobs:
           python-version: '3.12'
       - name: Linux native dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libegl1 libxkbcommon-x11-0 libxcb-cursor0 libpulse0
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libegl1 libxkbcommon-x11-0 libxcb-cursor0 libpulse0 ffmpeg
+      - name: Install the macOS export validator
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          if ! command -v ffprobe >/dev/null; then brew install ffmpeg; fi
+      - name: Install the Windows export validator
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Check the export validator
+        run: ffprobe -version
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.5.3'
