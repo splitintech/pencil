@@ -24,7 +24,7 @@ jobs:
       matrix:
         include:
           - {os: ubuntu-24.04, qt_arch: gcc_64, architecture: x86_64}
-          - {os: macos-14, qt_arch: clang_64, architecture: arm64}
+          - {os: macos-15, qt_arch: clang_64, architecture: arm64}
           - {os: macos-15-intel, qt_arch: clang_64, architecture: x86_64}
           - {os: windows-2022, qt_arch: win64_msvc2019_64, architecture: x86_64}
     env:
@@ -69,6 +69,9 @@ jobs:
             ctest --test-dir "build-$variant" --output-on-failure
             cmake --install "build-$variant" --prefix "$PWD/stage/$variant"
           done
+      - name: Collect licence notices for bundled Qt
+        if: runner.os != 'Linux'
+        run: python stanlee-client/packaging/fetch_qt_licenses.py --version 6.5.3 --output qt-licenses
       - name: Package, verify and install both staged variants
         id: install
         shell: bash
@@ -78,6 +81,10 @@ jobs:
             app=pencil2d
             if [ "$variant" = stanlee ]; then app=pencil2d-stanlee; fi
             cp LICENSE.TXT LICENSE.QT.TXT "stage/$variant/"
+            if [ -d qt-licenses ]; then cp -R qt-licenses "stage/$variant/"; fi
+            printf 'Pencil2D source %s/commit/%s\nQt source %s\nVariant %s\n' \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$(git rev-parse HEAD)" "https://github.com/qt/qt5/tree/v6.5.3" "$variant" \
+              > "stage/$variant/BUILD-SOURCE.txt"
             case "$RUNNER_OS" in
               macOS)
                 macdeployqt "stage/$variant/$app.app" -always-overwrite
