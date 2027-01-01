@@ -4,8 +4,6 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QKeyEvent>
-#include <QSettings>
-#include <QTemporaryDir>
 #include "bitmapimage.h"
 #include "clipboardmanager.h"
 #include "editor.h"
@@ -16,18 +14,6 @@
 #include "undoredomanager.h"
 
 namespace {
-struct HiddenLayerSettings
-{
-    QTemporaryDir directory;
-    QSettings::Format previous = QSettings::defaultFormat();
-    HiddenLayerSettings()
-    {
-        QSettings::setDefaultFormat(QSettings::IniFormat);
-        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, directory.path());
-    }
-    ~HiddenLayerSettings() { QSettings::setDefaultFormat(previous); }
-};
-
 class HiddenLayerCanvas : public ScribbleArea
 {
 public:
@@ -38,7 +24,6 @@ public:
 
 struct HiddenLayerFixture
 {
-    HiddenLayerSettings settings;
     Editor editor;
     HiddenLayerCanvas canvas;
     LayerBitmap* layer;

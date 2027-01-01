@@ -23,7 +23,7 @@ GNU General Public License for more details.
 #include <QFileOpenEvent>
 #include <QIcon>
 #include <QLibraryInfo>
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QTranslator>
 #include <QLockFile>
 #include <QStandardPaths>
@@ -65,12 +65,6 @@ Pencil2D::Pencil2D(int& argc, char** argv) :
     setOrganizationDomain(pencilSettingsNamespace().toLower() + ".stanlee.splitin.net");
     setApplicationName("Pencil2D-Stanlee");
     setApplicationDisplayName("Pencil2D–Stanlee");
-    QString settingsDirectory = qEnvironmentVariable("STANLEE_SETTINGS_DIR");
-    if (!settingsDirectory.isEmpty())
-    {
-        QSettings::setDefaultFormat(QSettings::IniFormat);
-        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory);
-    }
 #endif
 
     // Set application version
@@ -149,10 +143,8 @@ Status Pencil2D::handleCommandLineOptions()
 bool Pencil2D::isInstanceOpen()
 {
     QDir appDir = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath("Pencil2D");
-#ifdef STANLEE_AUTOMATION
-    QString settingsDirectory = qEnvironmentVariable("STANLEE_SETTINGS_DIR");
-    if (!settingsDirectory.isEmpty()) { appDir = QDir(settingsDirectory).filePath("instance"); }
-#endif
+    const QString profile = PencilSettings::profileDirectory();
+    if (!profile.isEmpty()) { appDir = QDir(profile).filePath("instance"); }
     appDir.mkpath(".");
     mProcessLock.reset(new QLockFile(appDir.absoluteFilePath("pencil2d-process.lock")));
     if (!mProcessLock->tryLock(10))
@@ -180,7 +172,7 @@ bool Pencil2D::event(QEvent* event)
 
 void Pencil2D::installTranslators()
 {
-    QSettings setting(PENCIL2D, PENCIL2D);
+    PencilSettings setting;
     QString userLocale = setting.value(SETTING_LANGUAGE).toString();
     QLocale locale = userLocale.isEmpty() ? QLocale::system() : QLocale(userLocale);
     QLocale::setDefault(locale);

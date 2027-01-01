@@ -16,12 +16,17 @@ Runtime activation requires all of:
 - `STANLEE_WORKSPACES`: absolute existing directories separated by the platform
   path-list separator.
 - `STANLEE_DISCOVERY_DIR`: absolute private directory (POSIX owner-only mode).
-- Optional `STANLEE_SETTINGS_DIR`: isolated settings and instance-lock directory.
+- Optional `STANLEE_SETTINGS_DIR`: directory for the isolated preferences, presets
+  and instance lock. The ordinary build uses its own preferences and accepts
+  `PENCIL2D_SETTINGS_DIR` for an isolated test profile.
 
 The enabled application shows an automation status and a disconnect button.
 Start from a blank native document, then open a file through the authenticated
 API. Discovery records contain session-scoped credentials and must never be
-published. The Python session listing strips the token.
+published. The Python session listing strips the token. A new client can
+rediscover a running session after a transport disconnect. The disconnect button
+and `session.disconnect` revoke the native session. Restart with automation
+enabled to establish a new session after revocation.
 
 IPC uses QLocalServer and a four-byte big-endian byte length followed by UTF-8
 JSON, bounded to 4 MiB. Each connection handles one authenticated request and

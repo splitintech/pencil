@@ -17,7 +17,7 @@ GNU General Public License for more details.
 
 #include "filedialog.h"
 
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QFileInfo>
 #include <QFileDialog>
 
@@ -130,14 +130,14 @@ QString FileDialog::getDefaultExtensionByFileType(const FileType fileType)
 
 QString FileDialog::getLastOpenPath(FileType fileType)
 {
-    QSettings setting(PENCIL2D, PENCIL2D);
+    PencilSettings setting;
     setting.beginGroup("LastOpenPath");
     return setting.value(toSettingKey(fileType), QDir::homePath()).toString();
 }
 
 void FileDialog::setLastOpenPath(FileType fileType, const QString& openPath)
 {
-    QSettings setting(PENCIL2D, PENCIL2D);
+    PencilSettings setting;
     setting.beginGroup("LastOpenPath");
 
     setting.setValue(toSettingKey(fileType), QFileInfo(openPath).absolutePath());
@@ -145,7 +145,7 @@ void FileDialog::setLastOpenPath(FileType fileType, const QString& openPath)
 
 QString FileDialog::getLastSavePath(FileType fileType)
 {
-    QSettings setting(PENCIL2D, PENCIL2D);
+    PencilSettings setting;
     setting.beginGroup("LastSavePath");
 
     return setting.value(toSettingKey(fileType),
@@ -154,7 +154,7 @@ QString FileDialog::getLastSavePath(FileType fileType)
 
 void FileDialog::setLastSavePath(FileType fileType, const QString& savePath)
 {
-    QSettings setting(PENCIL2D, PENCIL2D);
+    PencilSettings setting;
     setting.beginGroup("LastSavePath");
 
     setting.setValue(toSettingKey(fileType), savePath);

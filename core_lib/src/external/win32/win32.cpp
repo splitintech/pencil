@@ -19,7 +19,7 @@ GNU General Public License for more details.
 #include "platformhandler.h"
 
 #include <QCoreApplication>
-#include <QSettings>
+#include "pencilsettings.h"
 
 #include <ShObjIdl.h>
 
@@ -32,6 +32,9 @@ namespace PlatformHandler
     void initialise()
     {
 #if _WIN32_WINNT >= _WIN32_WINNT_WIN7
+#ifdef STANLEE_AUTOMATION
+        SetCurrentProcessExplicitAppUserModelID(L"net.splitin.Pencil2D.Stanlee");
+#else
         QString version(APP_VERSION);
         if (version.startsWith("99.0.0")) {
             SetCurrentProcessExplicitAppUserModelID(L"Pencil2D.Pencil2D.Nightly");
@@ -40,13 +43,14 @@ namespace PlatformHandler
         } else {
             SetCurrentProcessExplicitAppUserModelID(L"Pencil2D.Pencil2D.Release");
         }
+#endif // STANLEE_AUTOMATION
 #endif // _WIN32_WINNT >= _WIN32_WINNT_WIN7
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         // Temporary solution for high DPI displays
         // EnableHighDpiScaling is a just in case mechanism in the event that we
         // want to disable this without recompiling, see #922
-        QSettings settings(PENCIL2D, PENCIL2D);
+        PencilSettings settings;
         if (settings.value("EnableHighDpiScaling", "true").toBool())
         {
             // Enable auto screen scaling on high dpi display, for example, a 4k monitor

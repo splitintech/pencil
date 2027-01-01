@@ -27,7 +27,7 @@ GNU General Public License for more details.
 #include <QColorDialog>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QMenu>
 #include <QtMath>
 #include <QScrollBar>
@@ -56,7 +56,7 @@ ColorPaletteWidget::~ColorPaletteWidget()
 
 void ColorPaletteWidget::initUI()
 {
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     int colorGridSize = settings.value("PreferredColorGridSize", 34).toInt();
     mFitSwatches = settings.value("FitSwatchSize", false).toBool();
     if (mFitSwatches)
@@ -401,7 +401,7 @@ void ColorPaletteWidget::setListMode()
     }
     updateUI();
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue("ColorPaletteViewMode", "ListMode");
 }
 
@@ -417,7 +417,7 @@ void ColorPaletteWidget::setGridMode()
     }
     updateUI();
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue("ColorPaletteViewMode", "GridMode");
 }
 
@@ -429,7 +429,7 @@ void ColorPaletteWidget::setSwatchSizeSmall()
         updateUI();
 
         mFitSwatches = false;
-        QSettings settings(PENCIL2D, PENCIL2D);
+        PencilSettings settings;
         settings.setValue("PreferredColorGridSize", MIN_ICON_SIZE);
         settings.setValue("FitSwatchSize", false);
     }
@@ -443,7 +443,7 @@ void ColorPaletteWidget::setSwatchSizeMedium()
         updateUI();
 
         mFitSwatches = false;
-        QSettings settings(PENCIL2D, PENCIL2D);
+        PencilSettings settings;
         settings.setValue("PreferredColorGridSize", MEDIUM_ICON_SIZE);
         settings.setValue("FitSwatchSize", false);
     }
@@ -457,7 +457,7 @@ void ColorPaletteWidget::setSwatchSizeLarge()
         updateUI();
 
         mFitSwatches = false;
-        QSettings settings(PENCIL2D, PENCIL2D);
+        PencilSettings settings;
         settings.setValue("PreferredColorGridSize", MAX_ICON_SIZE);
         settings.setValue("FitSwatchSize", false);
     }
@@ -511,7 +511,7 @@ void ColorPaletteWidget::fitSwatchSize()
     updateUI();
 
     mFitSwatches = true;
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue("PreferredColorGridSize", size);
     settings.setValue("FitSwatchSize", true);
 }

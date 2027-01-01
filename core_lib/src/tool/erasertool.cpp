@@ -16,7 +16,7 @@ GNU General Public License for more details.
 */
 #include "erasertool.h"
 
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QPixmap>
 #include <QPainter>
 
@@ -44,7 +44,7 @@ void EraserTool::loadSettings()
 {
     StrokeTool::loadSettings();
 
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
 
     QHash<int, PropertyInfo> info;
 

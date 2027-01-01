@@ -15,6 +15,7 @@ GNU General Public License for more details.
 
 */
 
+#include "pencilsettings.h"
 #include "stroketool.h"
 
 #include <QKeyEvent>
@@ -63,7 +64,7 @@ void StrokeTool::loadSettings()
     mQuickSizingEnabled = mEditor->preference()->isOn(SETTING::QUICK_SIZING);
     mCanvasCursorEnabled = mEditor->preference()->isOn(SETTING::CANVAS_CURSOR);
 
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
     QHash<int, PropertyInfo> info;
     info[StrokeToolProperties::WIDTH_VALUE] = { WIDTH_MIN, WIDTH_MAX, 24.0 };
     info[StrokeToolProperties::FEATHER_VALUE] = { FEATHER_MIN, FEATHER_MAX, 48.0 };

@@ -19,7 +19,7 @@ GNU General Public License for more details.
 
 #include <memory>
 #include <QMessageBox>
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QTranslator>
 
 #include "pencildef.h"
@@ -31,7 +31,7 @@ GeneralPage::GeneralPage() : ui(new Ui::GeneralPage)
 {
     ui->setupUi(this);
 
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
 
     QString languages [][3]
         {

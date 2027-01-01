@@ -17,7 +17,7 @@ GNU General Public License for more details.
 
 #include "polylinetool.h"
 
-#include <QSettings>
+#include "pencilsettings.h"
 #include "editor.h"
 #include "scribblearea.h"
 
@@ -49,7 +49,7 @@ void PolylineTool::loadSettings()
     mPropertyUsed[PolylineToolProperties::BEZIERPATH_ENABLED] = { Layer::BITMAP };
     mPropertyUsed[StrokeToolProperties::ANTI_ALIASING_ENABLED] = { Layer::BITMAP };
 
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
 
     QHash<int, PropertyInfo> info;
 

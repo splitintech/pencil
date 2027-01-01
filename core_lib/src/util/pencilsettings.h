@@ -22,6 +22,15 @@ GNU General Public License for more details.
 #include <QSettings>
 #include "pencildef.h"
 
+class PencilSettings : public QSettings
+{
+public:
+    PencilSettings();
+    static void useProfile(const QString& directory);
+    static QString profileDirectory();
+    static QString dataDirectory();
+};
+
 QSettings& pencilSettings();
 void restoreToDefaultSetting();
 

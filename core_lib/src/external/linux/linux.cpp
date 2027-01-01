@@ -20,7 +20,7 @@ GNU General Public License for more details.
 
 #include <QCoreApplication>
 #include <QDebug>
-#include <QSettings>
+#include "pencilsettings.h"
 
 #include "pencildef.h"
 
@@ -55,7 +55,7 @@ namespace PlatformHandler
         // Temporary solution for high DPI displays
         // EnableHighDpiScaling is a just in case mechanism in the event that we
         // want to disable this without recompiling, see #922
-        QSettings settings(PENCIL2D, PENCIL2D);
+        PencilSettings settings;
         if (settings.value("EnableHighDpiScaling", "true").toBool())
         {
             // Enable auto screen scaling on high dpi display, for example, a 4k monitor

@@ -16,7 +16,7 @@ GNU General Public License for more details.
 */
 #include "penciltool.h"
 
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QPixmap>
 #include "pointerevent.h"
 
@@ -46,7 +46,7 @@ void PencilTool::loadSettings()
     mPropertyUsed[StrokeToolProperties::FILLCONTOUR_ENABLED] = { Layer::VECTOR };
     mPropertyUsed[StrokeToolProperties::STABILIZATION_VALUE] = { Layer::BITMAP, Layer::VECTOR };
 
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
 
     QHash<int, PropertyInfo> info;
 

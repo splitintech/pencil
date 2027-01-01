@@ -780,7 +780,7 @@ QJsonObject AutomationBridge::execute(const QString& op, const QJsonObject& args
     {
         QSettings defaults(":resources/kb.ini", QSettings::IniFormat);
         defaults.beginGroup("shortcuts");
-        QSettings current(PENCIL2D, PENCIL2D);
+        PencilSettings current;
         if (op == "shortcuts.reset") { restoreShortcutsToDefault(); mWindow->reloadShortcutsForAutomation(); }
         current.beginGroup("shortcuts");
         if (op == "shortcuts.configure")

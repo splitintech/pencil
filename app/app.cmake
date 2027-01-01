@@ -1,4 +1,4 @@
-# Application Sources  
+# Application Sources
 # This file is included by the root CMakeLists.txt
 # It combines with core_lib sources to build the main executable
 
@@ -201,7 +201,20 @@ set(APP_TRANSLATIONS
 # Platform-specific source files and configuration
 if(APPLE)
     set(MACOSX_BUNDLE_ICON_FILE pencil2d.icns)
-    set(MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/app/data/Info.plist)
+    set(QMAKE_FULL_VERSION "${APP_VERSION}")
+    set(MACOSX_DEPLOYMENT_TARGET "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    if(STANLEE_AUTOMATION)
+        set(APP_INFO_PLIST Info.stanlee.plist)
+    else()
+        set(APP_INFO_PLIST Info.plist)
+    endif()
+    set(APP_INFO_PLIST_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/app/data/${APP_INFO_PLIST}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${APP_INFO_PLIST_SOURCE}")
+    file(READ "${APP_INFO_PLIST_SOURCE}" app_info)
+    if(NOT MACOSX_DEPLOYMENT_TARGET)
+        string(REGEX REPLACE "\n\t<key>LSMinimumSystemVersion</key>\n\t<string>[^<]+</string>" "" app_info "${app_info}")
+    endif()
+    file(CONFIGURE OUTPUT "${APP_INFO_PLIST}" CONTENT "${app_info}")
     set(APP_ICON_MACOSX ${CMAKE_CURRENT_SOURCE_DIR}/app/data/pencil2d.icns
                         ${CMAKE_CURRENT_SOURCE_DIR}/app/data/icons/mac_pcl_icon.icns
                         ${CMAKE_CURRENT_SOURCE_DIR}/app/data/icons/mac_pclx_icon.icns)
@@ -238,7 +251,7 @@ if(APPLE)
         MACOSX_BUNDLE TRUE
         MACOSX_BUNDLE_BUNDLE_NAME "Pencil2D"
         MACOSX_BUNDLE_GUI_IDENTIFIER "org.pencil2d.Pencil2D"
-        MACOSX_BUNDLE_INFO_PLIST ${MACOSX_BUNDLE_INFO_PLIST}
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/${APP_INFO_PLIST}"
     )
 elseif(WIN32)
     set_target_properties(pencil2d PROPERTIES
@@ -292,24 +305,26 @@ target_precompile_headers(pencil2d PRIVATE
 if(UNIX AND NOT APPLE)
     # Linux installation
     install(TARGETS pencil2d DESTINATION bin)
-    
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/pencil2d
-            DESTINATION share/bash-completion/completions)
-    
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/_pencil2d
-            DESTINATION share/zsh/site-functions)
-    
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/org.pencil2d.Pencil2D.metainfo.xml
-            DESTINATION share/metainfo)
-    
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/org.pencil2d.Pencil2D.xml
-            DESTINATION share/mime/packages)
-    
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/org.pencil2d.Pencil2D.desktop
-            DESTINATION share/applications)
-    
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/org.pencil2d.Pencil2D.png
-            DESTINATION share/icons/hicolor/256x256/apps)
+
+    if(NOT STANLEE_AUTOMATION)
+        install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/pencil2d
+                DESTINATION share/bash-completion/completions)
+
+        install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/_pencil2d
+                DESTINATION share/zsh/site-functions)
+
+        install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/org.pencil2d.Pencil2D.metainfo.xml
+                DESTINATION share/metainfo)
+
+        install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/org.pencil2d.Pencil2D.xml
+                DESTINATION share/mime/packages)
+
+        install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/org.pencil2d.Pencil2D.desktop
+                DESTINATION share/applications)
+
+        install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/data/org.pencil2d.Pencil2D.png
+                DESTINATION share/icons/hicolor/256x256/apps)
+    endif()
 elseif(APPLE)
     # macOS installation
     install(TARGETS pencil2d BUNDLE DESTINATION .)

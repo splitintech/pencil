@@ -15,7 +15,7 @@ GNU General Public License for more details.
 
 */
 #include "selecttool.h"
-#include <QSettings>
+#include "pencilsettings.h"
 #include "pointerevent.h"
 #include "vectorimage.h"
 #include "editor.h"
@@ -32,7 +32,7 @@ SelectTool::SelectTool(QObject* parent) : TransformTool(parent)
 
 void SelectTool::loadSettings()
 {
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
 
     QHash<int, PropertyInfo> info;
 

@@ -20,7 +20,7 @@ GNU General Public License for more details.
 #include <QTimer>
 #include <QElapsedTimer>
 #include <QDebug>
-#include <QSettings>
+#include "pencilsettings.h"
 #include "object.h"
 #include "editor.h"
 #include "layersound.h"
@@ -50,7 +50,7 @@ bool PlaybackManager::init()
     mScrubTimer->setTimerType(Qt::PreciseTimer);
     mSoundclipsToPLay.clear();
 
-    QSettings settings (PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     mFps = settings.value(SETTING_FPS).toInt();
     mMsecSoundScrub = settings.value(SETTING_SOUND_SCRUB_MSEC).toInt();
     if (mMsecSoundScrub == 0) { mMsecSoundScrub = 100; }
@@ -136,7 +136,7 @@ void PlaybackManager::playFlipRoll()
     int start = editor()->currentFrame();
     int tmp = start;
     mFlipList.clear();
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     mFlipRollMax = settings.value(SETTING_FLIP_ROLL_DRAWINGS).toInt();
     for (int i = 0; i < mFlipRollMax; i++)
     {
@@ -186,7 +186,7 @@ void PlaybackManager::playFlipInBetween()
         return;
     }
     // run the flip in-between...
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     mFlipInbetweenInterval = settings.value(SETTING_FLIP_INBETWEEN_MSEC).toInt();
 
     mFlipTimer->setInterval(mFlipInbetweenInterval);
@@ -234,7 +234,7 @@ void PlaybackManager::changeFps(int fps, bool updateDefaults)
         mFps = fps;
         if (updateDefaults)
         {
-            QSettings settings (PENCIL2D, PENCIL2D);
+            PencilSettings settings;
             settings.setValue(SETTING_FPS, fps);
         }
         emit fpsChanged(mFps);

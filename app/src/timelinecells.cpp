@@ -22,7 +22,7 @@ GNU General Public License for more details.
 #include <QInputDialog>
 #include <QPainter>
 #include <QRegularExpression>
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QDebug>
 
 #include "camerapropertiesdialog.h"
@@ -1195,7 +1195,7 @@ void TimeLineCells::editLayerProperties(LayerCamera* cameraLayer) const
     {
         mEditor->layers()->renameLayer(cameraLayer, name);
     }
-    QSettings settings(PENCIL2D, PENCIL2D);
+    PencilSettings settings;
     settings.setValue(SETTING_FIELD_W, dialog.getWidth());
     settings.setValue(SETTING_FIELD_H, dialog.getHeight());
     cameraLayer->setViewRect(QRect(-dialog.getWidth() / 2, -dialog.getHeight() / 2, dialog.getWidth(), dialog.getHeight()));

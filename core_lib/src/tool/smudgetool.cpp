@@ -16,7 +16,7 @@ GNU General Public License for more details.
 */
 #include "smudgetool.h"
 #include <QPixmap>
-#include <QSettings>
+#include "pencilsettings.h"
 
 #include "pointerevent.h"
 #include "vectorimage.h"
@@ -47,7 +47,7 @@ void SmudgeTool::loadSettings()
     StrokeTool::loadSettings();
 
     QHash<int, PropertyInfo> info;
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
     mPropertyUsed[StrokeToolProperties::WIDTH_VALUE] = { Layer::BITMAP };
     mPropertyUsed[StrokeToolProperties::FEATHER_VALUE] = { Layer::BITMAP };
 

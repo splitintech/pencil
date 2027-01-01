@@ -18,7 +18,7 @@ GNU General Public License for more details.
 #include "brushtool.h"
 
 #include <cmath>
-#include <QSettings>
+#include "pencilsettings.h"
 #include <QPixmap>
 #include <QPainter>
 #include <QColor>
@@ -54,7 +54,7 @@ void BrushTool::loadSettings()
     mPropertyUsed[StrokeToolProperties::INVISIBILITY_ENABLED] = { Layer::VECTOR };
     mPropertyUsed[StrokeToolProperties::STABILIZATION_VALUE] = { Layer::BITMAP, Layer::VECTOR };
 
-    QSettings pencilSettings(PENCIL2D, PENCIL2D);
+    PencilSettings pencilSettings;
 
     QHash<int, PropertyInfo> info;
     info[StrokeToolProperties::WIDTH_VALUE] = { WIDTH_MIN, WIDTH_MAX, 24.0 };
