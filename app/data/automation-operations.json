@@ -249,7 +249,12 @@
       "cancellation": "before_dispatch",
       "native": "AutomationBridge::state",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionNext_Frame#1",
+        "app/ui/mainwindow2.ui::actionPrevious_Frame#1",
+        "app/ui/mainwindow2.ui::actionNext_KeyFrame#1",
+        "app/ui/mainwindow2.ui::actionPrev_KeyFrame#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -1528,7 +1533,12 @@
       "cancellation": "before_dispatch",
       "native": "Editor::scrubTo",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionNext_Frame#1",
+        "app/ui/mainwindow2.ui::actionPrevious_Frame#1",
+        "app/ui/mainwindow2.ui::actionNext_KeyFrame#1",
+        "app/ui/mainwindow2.ui::actionPrev_KeyFrame#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -2139,7 +2149,19 @@
       "cancellation": "before_dispatch",
       "native": "ToolManager::setCurrentTool",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionMove#1",
+        "app/ui/mainwindow2.ui::actionSelect#1",
+        "app/ui/mainwindow2.ui::actionBrush#1",
+        "app/ui/mainwindow2.ui::actionPolyline#1",
+        "app/ui/mainwindow2.ui::actionSmudge#1",
+        "app/ui/mainwindow2.ui::actionPen#1",
+        "app/ui/mainwindow2.ui::actionHand#1",
+        "app/ui/mainwindow2.ui::actionPencil#1",
+        "app/ui/mainwindow2.ui::actionBucket#1",
+        "app/ui/mainwindow2.ui::actionEyedropper#1",
+        "app/ui/mainwindow2.ui::actionEraser#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -3193,9 +3215,22 @@
       "native": "ViewManager::scale/rotate",
       "path_parameters": [],
       "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionZoom_In#1",
+        "app/ui/mainwindow2.ui::actionZoom_Out#1",
+        "app/ui/mainwindow2.ui::actionRotate_Clockwise#1",
+        "app/ui/mainwindow2.ui::actionRotate_Anticlockwise#1",
+        "app/ui/mainwindow2.ui::actionReset_View#1",
         "app/ui/mainwindow2.ui::actionHorizontal_Flip#1",
         "app/ui/mainwindow2.ui::actionVertical_Flip#1",
-        "app/ui/mainwindow2.ui::actionCenter_View#1"
+        "app/ui/mainwindow2.ui::actionZoom200#1",
+        "app/ui/mainwindow2.ui::actionZoom300#1",
+        "app/ui/mainwindow2.ui::actionZoom400#1",
+        "app/ui/mainwindow2.ui::actionZoom50#1",
+        "app/ui/mainwindow2.ui::actionZoom33#1",
+        "app/ui/mainwindow2.ui::actionZoom25#1",
+        "app/ui/mainwindow2.ui::actionZoom100#1",
+        "app/ui/mainwindow2.ui::actionCenter_View#1",
+        "app/ui/mainwindow2.ui::actionReset_Rotation#1"
       ],
       "platform_qualification": {
         "macos": "unqualified",
@@ -3402,7 +3437,19 @@
       "cancellation": "before_dispatch",
       "native": "ToolProperties::getInfo; BaseTool::isPropertyEnabled",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionMove#1",
+        "app/ui/mainwindow2.ui::actionSelect#1",
+        "app/ui/mainwindow2.ui::actionBrush#1",
+        "app/ui/mainwindow2.ui::actionPolyline#1",
+        "app/ui/mainwindow2.ui::actionSmudge#1",
+        "app/ui/mainwindow2.ui::actionPen#1",
+        "app/ui/mainwindow2.ui::actionHand#1",
+        "app/ui/mainwindow2.ui::actionPencil#1",
+        "app/ui/mainwindow2.ui::actionBucket#1",
+        "app/ui/mainwindow2.ui::actionEyedropper#1",
+        "app/ui/mainwindow2.ui::actionEraser#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -5664,7 +5711,11 @@
       "cancellation": "before_dispatch",
       "native": "Editor::setFps",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionMove_Frame_Forward#1",
+        "app/ui/mainwindow2.ui::actionMove_Frame_Backward#1",
+        "app/ui/mainwindow2.ui::actionReposition_Selected_Frames#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -7555,7 +7606,8 @@
           "index",
           "frame"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Read native curve geometry, style and area references from an exact vector key."
       },
       "output": {
         "type": "object",
@@ -8838,7 +8890,10 @@
       "cancellation": "before_dispatch",
       "native": "AutomationBridge::execute",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionChangeLineColorCurrent_keyframe#1",
+        "app/ui/mainwindow2.ui::actionChangeLineColorAll_keyframes_on_layer#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -9294,6 +9349,262 @@
       "native": "AutomationBridge::execute",
       "path_parameters": [],
       "coverage_entries": [],
+      "platform_qualification": {
+        "macos": "unqualified",
+        "windows": "unqualified",
+        "linux": "unqualified"
+      },
+      "preconditions": [
+        "authenticated_session",
+        "current_document_and_revision",
+        "no_active_human_tool_or_modal"
+      ],
+      "failures": [
+        "unauthorized",
+        "protocol_mismatch",
+        "invalid_arguments",
+        "unsupported_capability",
+        "transport_failure",
+        "invalid_document",
+        "stale_revision",
+        "busy",
+        "snapshot_failed",
+        "rollback_failed",
+        "invalid_context",
+        "invalid_selection",
+        "missing_asset",
+        "invalid_native_output"
+      ],
+      "atomic": true
+    },
+    {
+      "id": "vector.transfer",
+      "input": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "curves": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "minItems": 1,
+            "maxItems": 4096,
+            "uniqueItems": true
+          },
+          "target_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "target_frame": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000,
+            "description": "Optional translation in native canvas coordinates; default zero."
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000,
+            "description": "Optional translation in native canvas coordinates; default zero."
+          },
+          "cut": {
+            "type": "boolean",
+            "description": "Remove the transferred curves and complete fills from the source; default false."
+          }
+        },
+        "required": [
+          "index",
+          "frame",
+          "curves",
+          "target_index",
+          "target_frame"
+        ],
+        "additionalProperties": false,
+        "description": "Transfer explicit native curves and complete fills between exact visible vector keys in this document. Copy by default; cutting requires a different destination key and complete affected fills. The system clipboard is not used."
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "document_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "path": {
+            "type": "string"
+          },
+          "dirty": {
+            "type": "boolean"
+          },
+          "frame": {
+            "type": "integer"
+          },
+          "layer_index": {
+            "type": "integer"
+          },
+          "fps": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "layer_id": {
+                  "type": "string"
+                },
+                "native_id": {
+                  "type": "integer"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "integer"
+                },
+                "visible": {
+                  "type": "boolean"
+                },
+                "frames": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "frame": {
+                        "type": "integer"
+                      },
+                      "length": {
+                        "type": "integer"
+                      },
+                      "selected": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "frame",
+                      "length",
+                      "selected"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "layer_id",
+                "native_id",
+                "index",
+                "name",
+                "type",
+                "visible",
+                "frames"
+              ]
+            }
+          },
+          "tool": {
+            "type": "integer"
+          },
+          "event_sequence": {
+            "type": "integer"
+          },
+          "playback": {
+            "type": "object",
+            "properties": {
+              "playing": {
+                "type": "boolean"
+              },
+              "loop": {
+                "type": "boolean"
+              },
+              "ranged": {
+                "type": "boolean"
+              },
+              "start": {
+                "type": "integer"
+              },
+              "end": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "playing",
+              "loop",
+              "ranged",
+              "start",
+              "end"
+            ]
+          },
+          "history": {
+            "type": "object",
+            "properties": {
+              "can_undo": {
+                "type": "boolean"
+              },
+              "can_redo": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "can_undo",
+              "can_redo"
+            ]
+          }
+        },
+        "required": [
+          "session_id",
+          "document_id",
+          "revision",
+          "path",
+          "dirty",
+          "frame",
+          "layer_index",
+          "fps",
+          "layers",
+          "tool",
+          "event_sequence",
+          "playback",
+          "history"
+        ]
+      },
+      "effects": "document",
+      "requires_revision": true,
+      "undo": "native_document_transaction",
+      "cancellation": "before_dispatch",
+      "native": "AutomationBridge::execute",
+      "path_parameters": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionCut#1",
+        "app/ui/mainwindow2.ui::actionCopy#1",
+        "app/ui/mainwindow2.ui::actionPaste#1",
+        "app/ui/mainwindow2.ui::actionPaste_Previous#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -11972,7 +12283,9 @@
       "cancellation": "before_dispatch",
       "native": "AutomationBridge::execute",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionPlay#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -12061,7 +12374,21 @@
       "cancellation": "before_dispatch",
       "native": "AutomationBridge::execute",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionZoom_In#1",
+        "app/ui/mainwindow2.ui::actionZoom_Out#1",
+        "app/ui/mainwindow2.ui::actionRotate_Clockwise#1",
+        "app/ui/mainwindow2.ui::actionRotate_Anticlockwise#1",
+        "app/ui/mainwindow2.ui::actionReset_View#1",
+        "app/ui/mainwindow2.ui::actionZoom200#1",
+        "app/ui/mainwindow2.ui::actionZoom300#1",
+        "app/ui/mainwindow2.ui::actionZoom400#1",
+        "app/ui/mainwindow2.ui::actionZoom50#1",
+        "app/ui/mainwindow2.ui::actionZoom33#1",
+        "app/ui/mainwindow2.ui::actionZoom25#1",
+        "app/ui/mainwindow2.ui::actionZoom100#1",
+        "app/ui/mainwindow2.ui::actionReset_Rotation#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
@@ -12831,7 +13158,8 @@
       "coverage_entries": [
         "app/ui/mainwindow2.ui::actionCut#1",
         "app/ui/mainwindow2.ui::actionCopy#1",
-        "app/ui/mainwindow2.ui::actionPaste#1"
+        "app/ui/mainwindow2.ui::actionPaste#1",
+        "app/ui/mainwindow2.ui::actionPaste_Previous#1"
       ],
       "platform_qualification": {
         "macos": "unqualified",
@@ -15382,7 +15710,8 @@
       "native": "Editor::importImage/importAnimatedImage; native document transaction",
       "path_parameters": [],
       "coverage_entries": [
-        "app/ui/mainwindow2.ui::actionImport_ImageSeq#1"
+        "app/ui/mainwindow2.ui::actionImport_ImageSeq#1",
+        "app/ui/mainwindow2.ui::actionImport_ImageSeqNum#1"
       ],
       "platform_qualification": {
         "macos": "unqualified",
@@ -15707,7 +16036,9 @@
       "cancellation": "before_dispatch",
       "native": "QCoreApplication; Qt version; project documentation",
       "path_parameters": [],
-      "coverage_entries": [],
+      "coverage_entries": [
+        "app/ui/mainwindow2.ui::actionAbout#1"
+      ],
       "platform_qualification": {
         "macos": "unqualified",
         "windows": "unqualified",
