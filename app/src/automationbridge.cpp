@@ -97,6 +97,73 @@ QString text(const QJsonObject& args, const QString& key)
     return value;
 }
 
+void transferVectorCurves(VectorImage& source, VectorImage& destination, const QJsonObject& args)
+{
+    const int sourceCount = source.isEmpty() ? 0 : source.getLastCurveNumber() + 1;
+    const int destinationCount = destination.isEmpty() ? 0 : destination.getLastCurveNumber() + 1;
+    const bool cut = args.value("cut").toBool();
+    require(!cut || &source != &destination, "invalid_context", "A vector cut requires a different destination key");
+
+    QMap<int, int> remap;
+    for (const auto& value : args.value("curves").toArray())
+    {
+        const int index = value.toInt();
+        require(index >= 0 && index < sourceCount && source.curve(index).getVertexSize() > 0,
+                "invalid_selection", "Each selected vector curve must exist on the source key");
+        remap.insert(index, 0);
+    }
+    int nextIndex = destinationCount;
+    for (auto it = remap.begin(); it != remap.end(); ++it) { it.value() = nextIndex++; }
+
+    QList<int> sourceAreas;
+    QList<BezierArea> copiedAreas;
+    QSet<int> filledCurves;
+    for (int i = 0; i < source.mArea.size(); ++i)
+    {
+        auto area = source.mArea.at(i);
+        int selectedVertices = 0;
+        for (auto& vertex : area.mVertex)
+        {
+            const auto target = remap.constFind(vertex.curveNumber);
+            if (target != remap.constEnd())
+            {
+                vertex.curveNumber = target.value();
+                ++selectedVertices;
+            }
+        }
+        if (selectedVertices == 0) { continue; }
+        if (selectedVertices != area.mVertex.size())
+        {
+            require(!cut, "invalid_selection", "Vector cut must include every curve of each affected fill");
+            continue;
+        }
+        area.setSelected(false);
+        for (const auto& vertex : area.mVertex) { filledCurves.insert(vertex.curveNumber); }
+        sourceAreas.append(i);
+        copiedAreas.append(area);
+    }
+
+    const auto offset = QTransform::fromTranslate(args.value("dx").toDouble(), args.value("dy").toDouble());
+    for (auto it = remap.constBegin(); it != remap.constEnd(); ++it)
+    {
+        auto curve = source.curve(it.key());
+        curve.setSelected(true);
+        curve.transform(offset);
+        curve.setSelected(false);
+        curve.setFilled(filledCurves.contains(it.value()));
+        destination.addCurve(curve, 1.0, false);
+    }
+    for (const auto& area : copiedAreas) { destination.addArea(area); }
+    if (cut)
+    {
+        for (auto it = sourceAreas.crbegin(); it != sourceAreas.crend(); ++it) { source.mArea.removeAt(*it); }
+        const auto ascending = remap.keys();
+        for (auto it = ascending.crbegin(); it != ascending.crend(); ++it) { source.removeCurveAt(*it); }
+        source.calculateSelectionRect();
+    }
+    destination.calculateSelectionRect();
+}
+
 void checkBitmapBudget(const QRect& bounds)
 {
     require(bounds.width() <= 8192 && bounds.height() <= 8192 && qint64(bounds.width())*bounds.height() <= 32000000 &&
@@ -1478,6 +1545,21 @@ QJsonObject AutomationBridge::execute(const QString& op, const QJsonObject& args
         mEditor->object()->modification();
         mEditor->view()->forceUpdateViewTransform();
         emit mEditor->framesModified();
+    }
+    else if (op == "vector.transfer")
+    {
+        const auto vectorKey = [&](const QString& indexKey, const QString& frameKey) {
+            const int index = integer(args, indexKey, 0, mEditor->layers()->count()-1);
+            const int frame = integer(args, frameKey, 1, 1000000);
+            auto layer = dynamic_cast<LayerVector*>(mEditor->object()->getLayer(index));
+            require(layer && layer->visible() && layer->keyExists(frame), "invalid_context",
+                    "Vector transfer requires visible layers and exact source and destination keys");
+            return layer->getVectorImageAtFrame(frame);
+        };
+        transferVectorCurves(*vectorKey("index", "frame"), *vectorKey("target_index", "target_frame"), args);
+        mEditor->layers()->setCurrentLayer(args.value("target_index").toInt());
+        mEditor->scrubTo(args.value("target_frame").toInt());
+        mEditor->object()->modification(); emit mEditor->framesModified();
     }
     else if (op.startsWith("vector."))
     {
