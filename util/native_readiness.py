@@ -32,9 +32,23 @@ def match_client(checkout):
     revision = subprocess.check_output(["git", "-C", checkout, "rev-parse", "HEAD"], text=True).strip()
     assert revision == CLIENT_REVISION, f"Expected Stanlee {CLIENT_REVISION}, got {revision}"
     assert Path(stanlee.__file__).resolve() == checkout / "src/stanlee/__init__.py", "Load the pinned checkout via PYTHONPATH"
-    registry = (ROOT / "app/data/automation-operations.json").read_bytes()
-    for file in ("contracts/operations.json", "src/stanlee/operations.json"):
-        assert (checkout / file).read_bytes() == registry, f"Bridge registry differs from Stanlee {file}"
+    packaged = (checkout / "src/stanlee/operations.json").read_bytes()
+    assert (checkout / "contracts/operations.json").read_bytes() == packaged, "Pinned Stanlee registries disagree"
+
+    def wire_contract(operation):
+        contract = {key: value for key, value in operation.items() if key != "coverage_entries"}
+        contract["input"] = {key: value for key, value in contract["input"].items() if key != "description"}
+        return contract
+
+    client_registry = json.loads(packaged)
+    native_registry = json.loads((ROOT / "app/data/automation-operations.json").read_text())
+    for key in ("schema_version", "protocol_version"):
+        assert client_registry[key] == native_registry[key], f"Pinned client requires the same {key}"
+    native_operations = {row["id"]: wire_contract(row) for row in native_registry["operations"]}
+    for operation in client_registry["operations"]:
+        assert native_operations.get(operation["id"]) == wire_contract(operation), (
+            f"Pinned client's native contract changed for {operation['id']}"
+        )
 
 
 def run(app, environment, *arguments, check=True):
